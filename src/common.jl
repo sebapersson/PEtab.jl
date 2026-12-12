@@ -156,7 +156,7 @@ function transform_x(x::T, scale::Symbol; to_xscale::Bool = false)::T where {T <
 end
 
 function _sd(
-        u::AbstractVector, t::Float64, p::AbstractVector, xnoise::T, xnondynamic_mech::T,
+        u::AbstractVector, t::Real, p::AbstractVector, xnoise::T, xnondynamic_mech::T,
         x_ml_models::Dict{Symbol, ComponentVector}, x_ml_models_constant::Dict{Symbol, ComponentVector},
         model::PEtabModel, xnoise_maps::ObservableNoiseMap, observable_id::Symbol,
         nominal_values::Vector{Float64}
@@ -173,7 +173,7 @@ function _sd(
 end
 
 function _h(
-        u::AbstractVector, t::Float64, p::AbstractVector, xobservable::T,
+        u::AbstractVector, t::Real, p::AbstractVector, xobservable::T,
         xnondynamic_mech::T, x_ml_models::Dict{Symbol, ComponentVector},
         x_ml_models_constant::Dict{Symbol, ComponentVector}, model::PEtabModel,
         xobservable_maps::ObservableNoiseMap, observable_id::Symbol,
