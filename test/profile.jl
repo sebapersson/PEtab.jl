@@ -1,6 +1,8 @@
 using Catalyst, DataFrames, Distributions, LikelihoodProfiler, OptimizationLBFGSB, Optim,
     OrdinaryDiffEqRosenbrock, PEtab, StableRNGs, Test
 
+rng = StableRNG(42)
+
 # Create a PEtab problem to profile
 rn = @reaction_network begin
     @parameters S0 c3 = 3.0
@@ -36,16 +38,17 @@ u0 = [:E => 50.0, :SE => 0.0, :P => 0.0]
 tspan = (0.0, 10.0)
 oprob = ODEProblem(rn, u0, tspan, ps)
 sol = solve(oprob, Rodas5P(); saveat = 0:0.5:10.0)
-obs1 = (sol[:S] + sol[:E]) .+ randn(length(sol[:E]))
-obs2 = sol[:P] .+ randn(length(sol[:P]))
+obs1 = (sol[:S] + sol[:E]) .+ randn(rng, length(sol[:E]))
+obs2 = sol[:P] .+ randn(rng, length(sol[:P]))
 df1 = DataFrame(obs_id = "petab_obs1", time = sol.t, measurement = obs1)
 df2 = DataFrame(obs_id = "petab_obs2", time = sol.t, measurement = obs2)
 measurements = vcat(df1, df2)
 
 model_rn = PEtabModel(rn, observables, measurements, pest)
-petab_prob = PEtabODEProblem(model_rn)
+petab_prob = PEtabODEProblem(
+    model_rn; odesolver = ODESolver(Rodas5P(), abstol = 1.0e-10, reltol = 1.0e-10)
+)
 
-rng = StableRNG(42)
 x0 = get_startguesses(rng, petab_prob, 1)
 res = calibrate(petab_prob, x0, Optim.IPNewton())
 
