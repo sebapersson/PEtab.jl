@@ -45,7 +45,9 @@ df2 = DataFrame(obs_id = "petab_obs2", time = sol.t, measurement = obs2)
 measurements = vcat(df1, df2)
 
 model_rn = PEtabModel(rn, observables, measurements, pest)
-petab_prob = PEtabODEProblem(model_rn)
+petab_prob = PEtabODEProblem(
+    model_rn; odesolver = ODESolver(Rodas5P(), abstol = 1.0e-10, reltol = 1.0e-10)
+)
 
 x0 = get_startguesses(rng, petab_prob, 1)
 res = calibrate(petab_prob, x0, Optim.IPNewton())
