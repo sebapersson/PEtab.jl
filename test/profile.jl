@@ -52,10 +52,11 @@ petab_prob = PEtabODEProblem(
 x0 = get_startguesses(rng, petab_prob, 1)
 res = calibrate(petab_prob, x0, Optim.IPNewton())
 
-# Profile
 pl_prob = ProfileLikelihoodProblem(res, petab_prob)
 meth_opt = OptimizationProfiler(
-    optimizer = OptimizationLBFGSB.LBFGSB(), stepper = FixedStep(; initial_step = 0.003)
+    optimizer = OptimizationLBFGSB.LBFGSB(),
+    stepper = AdaptiveStep(; initial_step = 0.003),
+    optimizer_opts = (reltol = 1.0e-4,)
 )
 pl_sol = solve(pl_prob, meth_opt)
 
